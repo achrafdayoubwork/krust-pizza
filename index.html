@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Work+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: orange "shop wall" hero, white menu-board poster with three pizza cards, order panel that docks right on desktop and slides up on phones. */
+/* Layout: orange "shop wall" hero, white menu-board poster with three pizza cards, "How to order" steps beside the menu. */
 :root {
   --wall: #e8641e;          /* the orange wall behind the menu board */
   --wall-ink: #1a0f08;
@@ -56,10 +56,7 @@ header.top .wrap { height: var(--header-h); display: flex; align-items: center; 
 .logo span { color: #fff; }
 .nav-link { color: var(--wall-ink); font-weight: 600; text-decoration: none; }
 .nav-link:hover { text-decoration: underline; }
-.cart-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: var(--wall-ink); color: #fff; font-weight: 700; padding: 9px 16px; }
-.cart-btn .count { background: var(--cheese); color: #1a0f08; border-radius: 999px; min-width: 22px; height: 22px; display: inline-grid; place-items: center; font-size: .8rem; padding: 0 6px; }
-.cart-btn.bump { animation: bump .35s ease; }
-@keyframes bump { 40% { transform: scale(1.08); } }
+.order-link { border-radius: 999px; background: var(--wall-ink); color: #fff; font-weight: 700; padding: 9px 16px; text-decoration: none; }
 @media (max-width: 520px) { .nav-link { display: none; } }
 
 /* Hero */
@@ -87,7 +84,7 @@ header.top .wrap { height: var(--header-h); display: flex; align-items: center; 
 }
 
 /* Menu */
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; padding-block: 40px 80px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; padding-block: 40px 80px; }
 @media (max-width: 1060px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 .board { background: var(--paper); border-radius: 18px; padding: 28px; box-shadow: var(--shadow); }
 @media (max-width: 480px) { .board { padding: 18px; } }
@@ -115,65 +112,21 @@ header.top .wrap { height: var(--header-h); display: flex; align-items: center; 
 .tier[aria-pressed="true"] { border-color: var(--red); background: color-mix(in srgb, var(--red) 9%, transparent); }
 .tier[aria-pressed="true"] b { color: var(--red); }
 .tier-note { font-size: .8rem; color: var(--muted); min-height: 2.4em; }
-.add { border: 0; border-radius: 999px; background: var(--red); color: var(--on-red); font-weight: 700; padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.add { text-decoration: none; border: 0; border-radius: 999px; background: var(--red); color: var(--on-red); font-weight: 700; padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .add:hover { filter: brightness(1.06); }
 .add .in { background: var(--on-red); color: var(--red); border-radius: 999px; font-size: .78rem; padding: 0 7px; }
 .premium-note { margin-top: 20px; padding-top: 16px; border-top: 2px dashed var(--line); color: var(--muted); font-size: .92rem; }
 .premium-note b { color: var(--ink); }
 
-/* Order panel */
-.panel { background: var(--paper); border-radius: 18px; box-shadow: var(--shadow); position: sticky; top: calc(var(--header-h) + 16px); max-height: calc(100vh - var(--header-h) - 32px); display: flex; flex-direction: column; overflow: hidden; }
-.panel-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--line); }
-.panel-head h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; margin: 0; text-transform: uppercase; line-height: 1; }
-.close { display: none; border: 0; background: var(--line); width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; line-height: 1; }
-.panel-body { overflow-y: auto; padding: 16px 18px 20px; display: grid; gap: 18px; overscroll-behavior: contain; }
-.scrim { display: none; }
-@media (max-width: 1060px) {
-  .panel { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; top: auto; height: 90vh; max-height: 90vh; border-radius: 20px 20px 0 0; transform: translateY(105%); visibility: hidden; transition: transform .3s ease, visibility .3s; padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .panel.open { transform: none; visibility: visible; }
-  .close { display: inline-grid; place-items: center; }
-  .scrim { display: block; position: fixed; inset: 0; z-index: 45; background: rgb(10 5 2 / .55); opacity: 0; pointer-events: none; transition: opacity .3s; }
-  .scrim.show { opacity: 1; pointer-events: auto; }
-}
-@media (min-width: 700px) and (max-width: 1060px) {
-  .panel { left: auto; width: 420px; top: 0; height: 100vh; max-height: 100vh; border-radius: 0; transform: translateX(105%); }
-}
-.empty { text-align: center; color: var(--muted); padding: 16px 6px; }
-.empty strong { display: block; color: var(--ink); font-size: 1.05rem; }
-.lines { display: grid; gap: 12px; }
-.line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
-.line .nm { font-weight: 700; }
-.line .tr { font-size: .82rem; color: var(--muted); }
-.line .lp { font-weight: 700; text-align: right; }
-.stepper { display: inline-flex; align-items: center; background: var(--line); border-radius: 999px; }
-.stepper button { border: 0; background: transparent; width: 32px; height: 32px; font-size: 1.1rem; font-weight: 700; line-height: 1; }
-.stepper span { min-width: 20px; text-align: center; font-weight: 700; }
-.label { font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-.mode { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--line); padding: 5px; border-radius: 14px; }
-.mode button { border: 0; background: transparent; border-radius: 10px; padding: 9px; font-weight: 700; color: var(--muted); }
-.mode button[aria-pressed="true"] { background: var(--paper); color: var(--red); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-.fields { display: grid; gap: 10px; }
-.field { display: grid; gap: 4px; }
-.field label { font-size: .86rem; font-weight: 600; }
-.field input, .field textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 10px 12px; }
-.field textarea { resize: vertical; min-height: 56px; }
-.field .err { font-size: .8rem; color: var(--red); font-weight: 600; }
-.field.invalid input { border-color: var(--red); }
-.total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.15rem; border-top: 1px solid var(--line); padding-top: 14px; }
-.fine { font-size: .8rem; color: var(--muted); margin: 0; }
-.place { width: 100%; border: 0; border-radius: 12px; background: var(--red); color: var(--on-red); font-weight: 700; font-size: 1.05rem; padding: 14px; display: flex; justify-content: space-between; }
-.confirm { text-align: center; display: grid; gap: 12px; }
-.confirm .tick { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: var(--cheese); color: #1a0f08; display: grid; place-items: center; font-size: 2rem; font-weight: 700; }
-.confirm h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; margin: 0; text-transform: uppercase; }
-.summary { text-align: left; background: var(--bg); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; font-size: .92rem; }
-.summary div { display: flex; justify-content: space-between; gap: 8px; }
-
-.order-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
-.order-bar button { width: 100%; max-width: 560px; margin: 0 auto; display: flex; justify-content: space-between; border: 0; border-radius: 14px; background: var(--red); color: var(--on-red); font-weight: 700; padding: 14px 18px; font-size: 1rem; }
-@media (min-width: 1061px) { .order-bar { display: none; } }
-.toast { position: fixed; left: 50%; bottom: 90px; translate: -50% 20px; z-index: 70; background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s; max-width: calc(100vw - 32px); }
-.toast.show { opacity: 1; translate: -50% 0; }
-@media (min-width: 1061px) { .toast { bottom: 28px; } }
+/* How ordering works */
+.steps { background: var(--paper); border-radius: 18px; padding: 24px 28px; box-shadow: var(--shadow); }
+.steps h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; margin: 0 0 14px; text-transform: uppercase; line-height: 1; }
+.steps ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; counter-increment: s; }
+.steps li::before { content: counter(s); width: 36px; height: 36px; border-radius: 50%; background: var(--red); color: var(--on-red); display: grid; place-items: center; font-weight: 700; }
+.steps b { display: block; }
+.steps p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+.secure { font-size: .8rem; color: var(--muted); text-align: center; margin: 0; }
 
 footer { background: var(--wall-ink); color: #e9dcd2; padding-block: 36px 110px; font-size: .92rem; }
 footer .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -192,7 +145,7 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
     <a class="logo" href="#top">Krust<span>.</span> Pizza</a>
     <a class="nav-link" href="#menu">Menu</a>
     <a class="nav-link" href="https://www.google.com/maps/place/Krust+Pizza/@45.5537567,-122.5205982,17z/data=!4m6!3m5!1s0x5495a3c0b217f045:0xb6d4a9e2604ab20c!8m2!3d45.5537567!4d-122.5205982!16s%2Fg%2F11wvy2bzm5" target="_blank" rel="noopener">Find us</a>
-    <button class="cart-btn" id="cartBtn" type="button" aria-label="Open your order">Order <span class="count num" id="cartCount">0</span></button>
+    <a class="order-link" href="#menu">Order now</a>
   </div>
 </header>
 
@@ -201,7 +154,7 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
     <div class="wrap">
       <div>
         <h1>Hot, cheesy &amp; <em>made to order.</em></h1>
-        <p>Three classics, two ways to have them. Order in a few taps for pickup or delivery.</p>
+        <p>Three classics, two ways to have them. Pick your pizza and pay online in a few taps.</p>
         <div class="price-tags">
           <div class="tag-card"><small>Basic</small><b>$10</b></div>
           <div class="tag-card"><small>Premium</small><b>$14</b></div>
@@ -213,7 +166,7 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
       </div>
       <div class="hero-photo">
         <img src="images/hero.jpg" alt="Pepperoni and cheese pizzas sliced on wooden boards">
-        <span class="sticker">Pickup or delivery</span>
+        <span class="sticker">Pay online with Clover</span>
       </div>
     </div>
   </section>
@@ -222,25 +175,24 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
     <section class="board" aria-labelledby="menuTitle">
       <div class="board-head">
         <h2 id="menuTitle">The <span>menu</span></h2>
-        <p>Pick a pizza, choose Basic or Premium, and add it to your order.</p>
+        <p>Pick a pizza, choose Basic or Premium, then pay securely on Clover.</p>
       </div>
       <div class="pizzas" id="pizzas"></div>
       <p class="premium-note"><b>Basic $10</b> is the classic pie. <b>Premium $14</b> adds extra cheese, double toppings and a garlic-butter crust.</p>
     </section>
 
-    <aside class="panel" id="panel" aria-label="Your order">
-      <div class="panel-head">
-        <h2>Your order</h2>
-        <button class="close" type="button" id="closePanel" aria-label="Close your order">×</button>
-      </div>
-      <div class="panel-body" id="panelBody"></div>
+    <aside class="steps" aria-labelledby="howTitle">
+      <h2 id="howTitle">How to order</h2>
+      <ol>
+        <li><div><b>Choose your pizza</b><p>Tap Basic ($10) or Premium ($14).</p></div></li>
+        <li><div><b>Pay on Clover</b><p>Checkout opens on Clover's secure payment page. Add your name and phone number so we can reach you.</p></div></li>
+        <li><div><b>We get cooking</b><p>Your receipt confirms the order. Ordering more than one? Check out once per pizza.</p></div></li>
+      </ol>
     </aside>
   </div>
 </main>
 
-<div class="scrim" id="scrim"></div>
-<div class="order-bar" id="orderBar" hidden><button type="button" id="orderBarBtn"><span id="orderBarLabel">View order</span><span class="num" id="orderBarTotal">$0</span></button></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 
 <footer>
   <div class="wrap">
@@ -263,143 +215,38 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
 (function () {
   "use strict";
   var TIERS = { basic: { name: "Basic", price: 10, note: "The classic pie." }, premium: { name: "Premium", price: 14, note: "Extra cheese, double toppings, garlic-butter crust." } };
+  // Clover payment links, one per pizza and tier
   var PIZZAS = [
-    { id: "cheese", name: "Cheese", img: "cheese", desc: "Tomato sauce and a blanket of melted mozzarella." },
-    { id: "pepperoni", name: "Pepperoni", img: "pepperoni", desc: "Mozzarella and crispy-edged pepperoni cups." },
-    { id: "hawaiian", name: "Hawaiian", img: "hawaiian", desc: "Ham and sweet pineapple over mozzarella." }
+    { id: "cheese", name: "Cheese", desc: "Tomato sauce and a blanket of melted mozzarella.",
+      links: { basic: "https://link.clover.com/urlshortener/dmXBvX", premium: "https://link.clover.com/urlshortener/Gx7hJy" } },
+    { id: "pepperoni", name: "Pepperoni", desc: "Mozzarella and crispy-edged pepperoni cups.",
+      links: { basic: "https://link.clover.com/urlshortener/6C764H", premium: "https://link.clover.com/urlshortener/mCrGWk" } },
+    { id: "hawaiian", name: "Hawaiian", desc: "Ham and sweet pineapple over mozzarella.",
+      links: { basic: "https://link.clover.com/urlshortener/97jMWg", premium: "https://link.clover.com/urlshortener/Kj7F7D" } }
   ];
-  var byId = {}; PIZZAS.forEach(function (p) { byId[p.id] = p; });
-  var state = { cart: [], tier: {}, mode: "pickup", form: { name: "", phone: "", address: "", notes: "" }, errors: {}, placed: null };
-  PIZZAS.forEach(function (p) { state.tier[p.id] = "basic"; });
+  var tier = {};
+  PIZZAS.forEach(function (p) { tier[p.id] = "basic"; });
 
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var money = function (n) { return "$" + n.toFixed(2).replace(/\.00$/, ""); };
-  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-
-  function count() { return state.cart.reduce(function (s, l) { return s + l.qty; }, 0); }
-  function total() { return state.cart.reduce(function (s, l) { return s + TIERS[l.tier].price * l.qty; }, 0); }
-  function qtyOf(id) { return state.cart.reduce(function (s, l) { return s + (l.id === id ? l.qty : 0); }, 0); }
-
-  function renderPizzas() {
-    $("#pizzas").innerHTML = PIZZAS.map(function (p) {
-      var t = state.tier[p.id], q = qtyOf(p.id);
-      return '<article class="pizza"><div class="ph"><img src="images/' + p.img + '.jpg" alt="' + p.name + ' pizza" loading="lazy"></div>' +
+  function render() {
+    document.getElementById("pizzas").innerHTML = PIZZAS.map(function (p) {
+      var t = tier[p.id];
+      return '<article class="pizza"><div class="ph"><img src="images/' + p.id + '.jpg" alt="' + p.name + ' pizza" loading="lazy"></div>' +
         '<div class="pizza-body"><h3>' + p.name + "</h3><p>" + p.desc + "</p>" +
-        '<div class="tiers" role="group" aria-label="Size for ' + p.name + '">' +
-        ["basic", "premium"].map(function (k) { return '<button type="button" class="tier" data-pizza="' + p.id + '" data-tier="' + k + '" aria-pressed="' + (t === k) + '"><small>' + TIERS[k].name + '</small><b>$' + TIERS[k].price + "</b></button>"; }).join("") +
+        '<div class="tiers" role="group" aria-label="Choose Basic or Premium ' + p.name + '">' +
+        ["basic", "premium"].map(function (k) { return '<button type="button" class="tier" data-pizza="' + p.id + '" data-tier="' + k + '" aria-pressed="' + (t === k) + '"><small>' + TIERS[k].name + "</small><b>$" + TIERS[k].price + "</b></button>"; }).join("") +
         '</div><div class="tier-note">' + TIERS[t].note + "</div>" +
-        '<button type="button" class="add" data-add="' + p.id + '"><span>Add ' + TIERS[t].name + (q ? ' <span class="in num">' + q + " in order</span>" : "") + '</span><span class="num">$' + TIERS[t].price + "</span></button></div></article>";
+        '<a class="add" href="' + p.links[t] + '" target="_blank" rel="noopener"><span>Order ' + TIERS[t].name + " " + p.name + '</span><span class="num">$' + TIERS[t].price + "</span></a>" +
+        '<p class="secure">Opens Clover secure checkout</p></div></article>';
     }).join("");
   }
 
-  function add(id) {
-    var t = state.tier[id], key = id + "|" + t;
-    var l = state.cart.find(function (x) { return x.key === key; });
-    if (l) l.qty++; else state.cart.push({ key: key, id: id, tier: t, qty: 1 });
-    state.placed = null;
-    toast("Added " + TIERS[t].name + " " + byId[id].name);
-    changed(true);
-  }
-  function setQty(key, d) {
-    var i = state.cart.findIndex(function (x) { return x.key === key; }); if (i < 0) return;
-    state.cart[i].qty += d; if (state.cart[i].qty <= 0) state.cart.splice(i, 1);
-    changed();
-  }
-  function changed(bump) {
-    store("krust-cart", state.cart);
-    var n = count();
-    $("#cartCount").textContent = n;
-    if (bump) { var b = $("#cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
-    $("#orderBar").hidden = n === 0;
-    $("#orderBarLabel").textContent = "View order · " + n + (n === 1 ? " pizza" : " pizzas");
-    $("#orderBarTotal").textContent = money(total());
-    renderPizzas(); renderPanel();
-  }
-
-  var tt;
-  function toast(m) { var t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("show"); }, 1700); }
-
-  function field(id, label, type, extra) {
-    var err = state.errors[id];
-    return '<div class="field' + (err ? " invalid" : "") + '"><label for="f-' + id + '">' + label + "</label>" +
-      (type === "textarea" ? '<textarea id="f-' + id + '" data-f="' + id + '" rows="2" ' + (extra || "") + ">" + esc(state.form[id]) + "</textarea>"
-        : '<input id="f-' + id + '" data-f="' + id + '" type="' + type + '" value="' + esc(state.form[id]) + '" ' + (extra || "") + ">") +
-      (err ? '<span class="err">' + err + "</span>" : "") + "</div>";
-  }
-
-  function renderPanel() {
-    var body = $("#panelBody");
-    if (state.placed) { body.innerHTML = confirmHtml(state.placed); return; }
-    if (!state.cart.length) { body.innerHTML = '<div class="empty"><strong>No pizzas yet</strong>Choose Basic or Premium on any pizza, then tap Add.</div>'; return; }
-    var delivery = state.mode === "delivery";
-    body.innerHTML =
-      '<div class="lines">' + state.cart.map(function (l) {
-        return '<div class="line"><div><div class="nm">' + byId[l.id].name + '</div><div class="tr">' + TIERS[l.tier].name + " · $" + TIERS[l.tier].price + ' each</div></div><div class="lp num">' + money(TIERS[l.tier].price * l.qty) + "</div>" +
-          '<span class="stepper"><button type="button" data-q="' + l.key + '" data-d="-1" aria-label="Remove one">−</button><span class="num">' + l.qty + '</span><button type="button" data-q="' + l.key + '" data-d="1" aria-label="Add one more">+</button></span></div>';
-      }).join("") + "</div>" +
-      '<div><p class="label">How</p><div class="mode" role="group" aria-label="Pickup or delivery"><button type="button" data-mode="pickup" aria-pressed="' + !delivery + '">Pickup</button><button type="button" data-mode="delivery" aria-pressed="' + delivery + '">Delivery</button></div></div>' +
-      '<div class="fields"><p class="label" style="margin:0">Your details</p>' + field("name", "Name", "text", 'autocomplete="name"') + field("phone", "Phone", "tel", 'autocomplete="tel" inputmode="tel"') +
-      (delivery ? field("address", "Delivery address", "text", 'autocomplete="street-address"') : "") +
-      field("notes", "Notes (optional)", "textarea", 'placeholder="e.g. cut into squares, ring the bell"') + "</div>" +
-      '<div class="total"><span>Total</span><span class="num">' + money(total()) + "</span></div>" +
-      '<button type="button" class="place" id="placeBtn"><span>Place ' + (delivery ? "delivery" : "pickup") + ' order</span><span class="num">' + money(total()) + "</span></button>" +
-      '<p class="fine">Pay when you ' + (delivery ? "receive your order" : "pick up") + ".</p>";
-  }
-
-  function place() {
-    var f = state.form, e = {};
-    if (!f.name.trim()) e.name = "Enter the name for the order.";
-    if (f.phone.replace(/\D/g, "").length < 7) e.phone = "Enter a phone number so we can reach you.";
-    if (state.mode === "delivery" && f.address.trim().length < 5) e.address = "Enter the address to deliver to.";
-    state.errors = e;
-    if (Object.keys(e).length) { renderPanel(); var i = $(".field.invalid input"); if (i) i.focus(); return; }
-    state.placed = { code: "KP-" + Math.floor(1000 + Math.random() * 9000), mode: state.mode, lines: state.cart.slice(), total: total(), name: f.name.trim(), address: f.address.trim() };
-    store("krust-details", { name: f.name, phone: f.phone, address: f.address });
-    state.cart = []; f.notes = ""; store("krust-cart", []);
-    changed(); $("#panelBody").scrollTop = 0;
-  }
-
-  function confirmHtml(o) {
-    var d = o.mode === "delivery";
-    return '<div class="confirm"><div class="tick" aria-hidden="true">✓</div><h3>Thanks, ' + esc(o.name.split(" ")[0]) + "!</h3>" +
-      "<p style=\"margin:0\">Order <b class=\"num\">" + o.code + "</b> · " + (d ? "delivering to " + esc(o.address) : "for pickup") + "</p>" +
-      '<div class="summary">' + o.lines.map(function (l) { return "<div><span>" + l.qty + " × " + TIERS[l.tier].name + " " + byId[l.id].name + '</span><span class="num">' + money(TIERS[l.tier].price * l.qty) + "</span></div>"; }).join("") +
-      '<div style="border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-weight:700"><span>Total</span><span class="num">' + money(o.total) + "</span></div></div>" +
-      '<p class="fine">Preview site: orders aren\'t sent to the kitchen yet.</p>' +
-      '<button type="button" class="btn btn-line" id="newOrder" style="border-color:var(--ink);color:var(--ink)">Start a new order</button></div>';
-  }
-
-  var wide = window.matchMedia("(min-width: 1061px)");
-  function openPanel() {
-    if (wide.matches) { $("#panel").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
-    $("#panel").classList.add("open"); $("#scrim").classList.add("show"); document.body.style.overflow = "hidden";
-    setTimeout(function () { $("#closePanel").focus(); }, 50);
-  }
-  function closePanel() { $("#panel").classList.remove("open"); $("#scrim").classList.remove("show"); document.body.style.overflow = ""; }
-
-  document.addEventListener("click", function (ev) {
-    var t = ev.target.closest("button"); if (!t) return; var d = t.dataset;
-    if (d.tier) { state.tier[d.pizza] = d.tier; renderPizzas(); }
-    else if (d.add) add(d.add);
-    else if (d.q) setQty(d.q, +d.d);
-    else if (d.mode) { state.mode = d.mode; store("krust-mode", d.mode); renderPanel(); }
-    else if (t.id === "cartBtn" || t.id === "orderBarBtn") openPanel();
-    else if (t.id === "closePanel") closePanel();
-    else if (t.id === "placeBtn") place();
-    else if (t.id === "newOrder") { state.placed = null; renderPanel(); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button.tier"); if (!b) return;
+    tier[b.dataset.pizza] = b.dataset.tier; render();
+    var link = document.querySelector('.pizza .tier[data-pizza="' + b.dataset.pizza + '"][data-tier="' + b.dataset.tier + '"]');
+    if (link) link.focus();
   });
-  $("#scrim").addEventListener("click", closePanel);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePanel(); });
-  $("#panelBody").addEventListener("input", function (e) {
-    var k = e.target.dataset.f; if (!k) return; state.form[k] = e.target.value;
-    if (state.errors[k]) { delete state.errors[k]; var fl = e.target.closest(".field"); fl.classList.remove("invalid"); var er = $(".err", fl); if (er) er.remove(); }
-  });
-
-  var c = store("krust-cart"); if (Array.isArray(c)) state.cart = c.filter(function (l) { return byId[l.id] && TIERS[l.tier]; });
-  var dt = store("krust-details"); if (dt) Object.keys(dt).forEach(function (k) { if (k in state.form) state.form[k] = dt[k] || ""; });
-  if (store("krust-mode") === "delivery") state.mode = "delivery";
-  changed();
+  render();
 })();
 </script>
 </body>

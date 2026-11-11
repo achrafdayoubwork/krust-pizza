@@ -1,10 +1,10 @@
 # Krust Pizza
 
-Single-page ordering site for Krust Pizza: cheese, pepperoni and Hawaiian pizzas, each as Basic ($10) or Premium ($14), for pickup or delivery.
+Single-page ordering site for Krust Pizza: cheese, pepperoni and Hawaiian pizzas, each as Basic ($10) or Premium ($14), and paid through Clover payment links.
 
 Open `index.html` in a browser. There is no build step.
 
-**Note:** orders are not sent anywhere yet. The checkout shows a confirmation only. Connecting a real ordering service is still to do.
+**Ordering:** each pizza's Basic and Premium buttons open a Clover payment link. Clover takes the payment and emails the shop a notification for each order.
 
 ## Photo credits (Wikimedia Commons)
 - Cheese: "Whole cheese pizza sliced into eight pieces inside a cardboard delivery box" by Oleg Yunakov, CC BY-SA 4.0
