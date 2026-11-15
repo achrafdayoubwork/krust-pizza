@@ -11,3 +11,6 @@ Open `index.html` in a browser. There is no build step.
 - Pepperoni: "Pizza Tradición Napolitana" by Rjcastillo, CC BY-SA 4.0
 - Hawaiian: "Hawaiian pizza 1" by joefoodie, CC BY 2.0
 - Top photo: "Homemade cheese pizza with pepperoni and salami" by Nenad Stojkovic, CC BY 2.0
+
+## Order alerts
+When Square reports a paid website order, `netlify/functions/square-webhook.mjs` emails the shop (via Resend) and sends a phone alert (via the ntfy app). It checks Square's signature, ignores payments that didn't come from the website, and alerts only once per payment. Settings are Netlify environment variables: `SQUARE_WEBHOOK_SIGNATURE_KEY`, `RESEND_API_KEY`, `ORDER_EMAIL`, `NTFY_TOPIC`.
