@@ -9,6 +9,21 @@ const ALLOWED_ORIGINS = ["https://achrafdayoubwork.github.io"];
 const PIZZAS = { cheese: "Cheese", pepperoni: "Pepperoni", hawaiian: "Hawaiian" };
 const TIERS = { basic: { name: "Basic", cents: 1000 }, premium: { name: "Premium", cents: 1400 } };
 
+const EXTRAS = {
+  cheese: { name: "Extra cheese", cents: 150 },
+  pepperoni: { name: "Pepperoni", cents: 200 },
+  ham: { name: "Ham", cents: 200 },
+  sausage: { name: "Sausage", cents: 200 },
+  bacon: { name: "Bacon", cents: 200 },
+  pineapple: { name: "Pineapple", cents: 150 },
+  mushrooms: { name: "Mushrooms", cents: 150 },
+  olives: { name: "Black olives", cents: 150 },
+  onions: { name: "Onions", cents: 100 },
+  peppers: { name: "Green peppers", cents: 100 },
+  jalapenos: { name: "Jalapeños", cents: 100 },
+};
+const has = (obj, key) => typeof key === "string" && Object.hasOwn(obj, key);
+
 let location; // cached between calls
 
 function cors(req) {
@@ -50,8 +65,12 @@ export default async (req) => {
   const lines = [];
   for (const it of items) {
     const qty = Number(it.qty);
-    if (!PIZZAS[it.id] || !TIERS[it.tier] || !Number.isInteger(qty) || qty < 1 || qty > 20) return reply(400, { error: "One of the pizzas in the order isn't valid." });
-    lines.push({ name: `${PIZZAS[it.id]} pizza (${TIERS[it.tier].name})`, quantity: String(qty), base_price_money: { amount: TIERS[it.tier].cents, currency: "USD" } });
+    if (!it || !has(PIZZAS, it.id) || !has(TIERS, it.tier) || !Number.isInteger(qty) || qty < 1 || qty > 20) return reply(400, { error: "One of the pizzas in the order isn't valid." });
+    const extras = Array.isArray(it.extras) ? [...new Set(it.extras)] : [];
+    if (extras.some((e) => !has(EXTRAS, e))) return reply(400, { error: "One of the extra toppings isn't valid." });
+    const line = { name: `${PIZZAS[it.id]} pizza (${TIERS[it.tier].name})`, quantity: String(qty), base_price_money: { amount: TIERS[it.tier].cents, currency: "USD" } };
+    if (extras.length) line.modifiers = extras.map((e) => ({ name: EXTRAS[e].name, base_price_money: { amount: EXTRAS[e].cents, currency: "USD" } }));
+    lines.push(line);
   }
   if (!lines.length) return reply(400, { error: "Your order is empty." });
 
@@ -65,7 +84,8 @@ export default async (req) => {
     location = (r.data.locations || []).find((l) => l.status === "ACTIVE");
     if (!location) return reply(502, { error: "Online payment isn't available right now." });
   }
-  lines.forEach((l) => (l.base_price_money.currency = location.currency || "USD"));
+  const currency = location.currency || "USD";
+  lines.forEach((l) => { l.base_price_money.currency = currency; (l.modifiers || []).forEach((m) => (m.base_price_money.currency = currency)); });
 
   const note = [delivery ? "DELIVERY" : "PICKUP", name, phone, delivery ? address : "", notes].filter(Boolean).join(" | ").slice(0, 500);
   const recipient = { display_name: name, phone_number: phone };
@@ -88,7 +108,8 @@ export default async (req) => {
     console.error("Square error", JSON.stringify(r.data.errors || r.data));
     return reply(502, { error: "We couldn't start the payment. Please try again or call the shop." });
   }
-  return reply(200, { url: r.data.payment_link.url || r.data.payment_link.long_url });
+  const order = ((r.data.related_resources || {}).orders || [])[0];
+  return reply(200, { url: r.data.payment_link.url || r.data.payment_link.long_url, total: order && order.total_money ? order.total_money.amount : undefined });
 };
 
 export const config = { path: "/api/checkout" };
