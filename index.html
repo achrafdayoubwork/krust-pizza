@@ -120,11 +120,12 @@ header.top .wrap { height: var(--header-h); display: flex; align-items: center; 
 .add .in { background: var(--on-red); color: var(--red); border-radius: 999px; font-size: .78rem; padding: 0 7px; }
 .extras-toggle { border: 0; background: transparent; color: var(--red); font-weight: 700; padding: 6px 0; text-align: left; font-size: .92rem; }
 .extras-toggle:hover { text-decoration: underline; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1.5px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 10px; font-size: .84rem; font-weight: 600; }
-.chip small { font-weight: 500; color: var(--muted); font-size: .8rem; }
-.chip[aria-pressed="true"] { border-color: var(--red); background: color-mix(in srgb, var(--red) 9%, transparent); color: var(--red); }
-.chip[aria-pressed="true"] small { color: var(--red); }
+.ings { display: grid; gap: 8px; }
+.ing { display: grid; gap: 4px; }
+.ing-name { font-size: .84rem; font-weight: 700; }
+.seg { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 4px; background: var(--line); padding: 3px; border-radius: 10px; }
+.seg button { border: 0; background: transparent; border-radius: 8px; padding: 6px 4px; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--red); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
 .premium-note { margin-top: 20px; padding-top: 16px; border-top: 2px dashed var(--line); color: var(--muted); font-size: .92rem; }
 .premium-note b { color: var(--ink); }
 
@@ -231,7 +232,7 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
         <p>Pick a pizza, choose Basic or Premium, and add it to your order.</p>
       </div>
       <div class="pizzas" id="pizzas"></div>
-      <p class="premium-note"><b>Basic $10</b> is the classic pie. <b>Premium $14</b> adds extra cheese, double toppings and a garlic-butter crust. Add extra toppings to any pizza from $1.</p>
+      <p class="premium-note"><b>Basic $10</b> is the classic pie. <b>Premium $14</b> adds extra cheese, double toppings and a garlic-butter crust. Customize the toppings on any pizza: leave one off, or add extra from 50¢.</p>
     </section>
 
     <aside class="panel" id="panel" aria-label="Your order">
@@ -273,65 +274,73 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
   // Small server function that turns the cart into one Square checkout page.
   var CHECKOUT_API = "https://krust-pizza-orders.netlify.app/api/checkout";
   var TIERS = { basic: { name: "Basic", price: 10, note: "The classic pie." }, premium: { name: "Premium", price: 14, note: "Extra cheese, double toppings, garlic-butter crust." } };
+  // Each pizza's own ingredients. "extra" is the add-on price; leaving one off is free.
+  // Prices are also enforced on the server.
+  var ING = {
+    sauce: { name: "Tomato sauce", extra: 0.5 },
+    mozzarella: { name: "Mozzarella", extra: 1.5 },
+    pepperoni: { name: "Pepperoni", extra: 2 },
+    ham: { name: "Ham", extra: 2 },
+    pineapple: { name: "Pineapple", extra: 1.5 }
+  };
   var PIZZAS = [
-    { id: "cheese", name: "Cheese", desc: "Tomato sauce and a blanket of melted mozzarella." },
-    { id: "pepperoni", name: "Pepperoni", desc: "Mozzarella and crispy-edged pepperoni cups." },
-    { id: "hawaiian", name: "Hawaiian", desc: "Ham and sweet pineapple over mozzarella." }
-  ];
-  // Extra toppings. Prices are also enforced on the server.
-  var EXTRAS = [
-    { id: "cheese", name: "Extra cheese", price: 1.5 },
-    { id: "pepperoni", name: "Pepperoni", price: 2 },
-    { id: "ham", name: "Ham", price: 2 },
-    { id: "sausage", name: "Sausage", price: 2 },
-    { id: "bacon", name: "Bacon", price: 2 },
-    { id: "pineapple", name: "Pineapple", price: 1.5 },
-    { id: "mushrooms", name: "Mushrooms", price: 1.5 },
-    { id: "olives", name: "Black olives", price: 1.5 },
-    { id: "onions", name: "Onions", price: 1 },
-    { id: "peppers", name: "Green peppers", price: 1 },
-    { id: "jalapenos", name: "Jalapeños", price: 1 }
+    { id: "cheese", name: "Cheese", desc: "Tomato sauce and a blanket of melted mozzarella.", ings: ["sauce", "mozzarella"] },
+    { id: "pepperoni", name: "Pepperoni", desc: "Mozzarella and crispy-edged pepperoni cups.", ings: ["sauce", "mozzarella", "pepperoni"] },
+    { id: "hawaiian", name: "Hawaiian", desc: "Ham and sweet pineapple over mozzarella.", ings: ["sauce", "mozzarella", "ham", "pineapple"] }
   ];
   var byId = {}; PIZZAS.forEach(function (p) { byId[p.id] = p; });
-  var exById = {}; EXTRAS.forEach(function (x) { exById[x.id] = x; });
-  var state = { cart: [], tier: {}, extras: {}, open: {}, mode: "pickup", form: { name: "", phone: "", address: "", notes: "" }, errors: {}, paid: false, sending: false, payError: "" };
-  PIZZAS.forEach(function (p) { state.tier[p.id] = "basic"; state.extras[p.id] = []; });
+  var state = { cart: [], tier: {}, mods: {}, open: {}, mode: "pickup", form: { name: "", phone: "", address: "", notes: "" }, errors: {}, paid: false, sending: false, payError: "" };
+  PIZZAS.forEach(function (p) { state.tier[p.id] = "basic"; state.mods[p.id] = {}; });
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var money = function (n) { return "$" + n.toFixed(2).replace(/\.00$/, ""); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
+  // mods look like { ham: "extra", sauce: "none" }; anything not listed is regular.
+  function cleanMods(pizzaId, mods) {
+    var out = {};
+    byId[pizzaId].ings.forEach(function (k) { if (mods && (mods[k] === "extra" || mods[k] === "none")) out[k] = mods[k]; });
+    return out;
+  }
+  function modsPrice(mods) { return Object.keys(mods).reduce(function (s, k) { return s + (mods[k] === "extra" ? ING[k].extra : 0); }, 0); }
+  function modsText(pizzaId, mods) {
+    return byId[pizzaId].ings.filter(function (k) { return mods[k]; }).map(function (k) { return (mods[k] === "extra" ? "Extra " : "No ") + ING[k].name.toLowerCase(); }).join(", ");
+  }
+  function modsKey(pizzaId, mods) { return byId[pizzaId].ings.filter(function (k) { return mods[k]; }).map(function (k) { return k + ":" + mods[k]; }).join(","); }
+
   function count() { return state.cart.reduce(function (s, l) { return s + l.qty; }, 0); }
-  function extrasPrice(ids) { return ids.reduce(function (s, x) { return s + exById[x].price; }, 0); }
-  function unit(l) { return TIERS[l.tier].price + extrasPrice(l.extras || []); }
+  function unit(l) { return TIERS[l.tier].price + modsPrice(l.mods); }
   function total() { return state.cart.reduce(function (s, l) { return s + unit(l) * l.qty; }, 0); }
   function qtyOf(id) { return state.cart.reduce(function (s, l) { return s + (l.id === id ? l.qty : 0); }, 0); }
 
   function renderPizzas() {
     $("#pizzas").innerHTML = PIZZAS.map(function (p) {
-      var t = state.tier[p.id], q = qtyOf(p.id), ex = state.extras[p.id], open = !!state.open[p.id];
+      var t = state.tier[p.id], q = qtyOf(p.id), mods = state.mods[p.id], open = !!state.open[p.id], changes = Object.keys(mods).length;
       return '<article class="pizza"><div class="ph"><img src="images/' + p.id + '.jpg" alt="' + p.name + ' pizza" loading="lazy"></div>' +
         '<div class="pizza-body"><h3>' + p.name + "</h3><p>" + p.desc + "</p>" +
         '<div class="tiers" role="group" aria-label="Choose Basic or Premium ' + p.name + '">' +
         ["basic", "premium"].map(function (k) { return '<button type="button" class="tier" data-pizza="' + p.id + '" data-tier="' + k + '" aria-pressed="' + (t === k) + '"><small>' + TIERS[k].name + "</small><b>$" + TIERS[k].price + "</b></button>"; }).join("") +
         '</div><div class="tier-note">' + TIERS[t].note + "</div>" +
-        '<button type="button" class="extras-toggle" data-open="' + p.id + '" aria-expanded="' + open + '">' + (open ? "− Hide extra toppings" : "+ Add extra toppings") + (ex.length ? " (" + ex.length + " chosen)" : "") + "</button>" +
-        (open ? '<div class="chips" role="group" aria-label="Extra toppings for ' + p.name + '">' + EXTRAS.map(function (x) {
-          return '<button type="button" class="chip" data-extra="' + x.id + '" data-pizza="' + p.id + '" aria-pressed="' + (ex.indexOf(x.id) > -1) + '">' + x.name + " <small>+" + money(x.price) + "</small></button>";
+        '<button type="button" class="extras-toggle" data-open="' + p.id + '" aria-expanded="' + open + '">' + (open ? "− Hide toppings" : "+ Customize toppings") + (changes ? " (" + changes + (changes === 1 ? " change" : " changes") + ")" : "") + "</button>" +
+        (open ? '<div class="ings">' + p.ings.map(function (k) {
+          var lvl = mods[k] || "regular";
+          return '<div class="ing"><span class="ing-name" id="ing-' + p.id + "-" + k + '">' + ING[k].name + '</span><div class="seg" role="group" aria-labelledby="ing-' + p.id + "-" + k + '">' +
+            [["none", "No"], ["regular", "Regular"], ["extra", "Extra +" + money(ING[k].extra)]].map(function (o) {
+              return '<button type="button" data-pizza="' + p.id + '" data-ing="' + k + '" data-level="' + o[0] + '" aria-pressed="' + (lvl === o[0]) + '">' + o[1] + "</button>";
+            }).join("") + "</div></div>";
         }).join("") + "</div>" : "") +
-        '<button type="button" class="add" data-add="' + p.id + '"><span>Add ' + TIERS[t].name + (q ? ' <span class="in num">' + q + " in order</span>" : "") + '</span><span class="num">' + money(TIERS[t].price + extrasPrice(ex)) + "</span></button></div></article>";
+        '<button type="button" class="add" data-add="' + p.id + '"><span>Add ' + TIERS[t].name + (q ? ' <span class="in num">' + q + " in order</span>" : "") + '</span><span class="num">' + money(TIERS[t].price + modsPrice(mods)) + "</span></button></div></article>";
     }).join("");
   }
 
   function add(id) {
-    var t = state.tier[id];
-    var ex = EXTRAS.map(function (x) { return x.id; }).filter(function (x) { return state.extras[id].indexOf(x) > -1; });
-    var key = id + "|" + t + "|" + ex.join(",");
+    var t = state.tier[id], mods = cleanMods(id, state.mods[id]);
+    var key = id + "|" + t + "|" + modsKey(id, mods);
     var l = state.cart.find(function (x) { return x.key === key; });
-    if (l) l.qty = Math.min(20, l.qty + 1); else state.cart.push({ key: key, id: id, tier: t, extras: ex, qty: 1 });
-    state.paid = false; state.extras[id] = []; state.open[id] = false;
-    toast("Added " + TIERS[t].name + " " + byId[id].name + (ex.length ? " with " + ex.length + (ex.length === 1 ? " extra" : " extras") : ""));
+    if (l) l.qty = Math.min(20, l.qty + 1); else state.cart.push({ key: key, id: id, tier: t, mods: mods, qty: 1 });
+    state.paid = false; state.mods[id] = {}; state.open[id] = false;
+    toast("Added " + TIERS[t].name + " " + byId[id].name + (Object.keys(mods).length ? ", customized" : ""));
     changed(true);
   }
   function setQty(key, d) {
@@ -372,7 +381,8 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
     var delivery = state.mode === "delivery";
     body.innerHTML =
       '<div class="lines">' + state.cart.map(function (l) {
-        return '<div class="line"><div><div class="nm">' + byId[l.id].name + '</div><div class="tr">' + TIERS[l.tier].name + (l.extras.length ? " + " + l.extras.map(function (x) { return exById[x].name; }).join(", ") : "") + " · " + money(unit(l)) + ' each</div></div><div class="lp num">' + money(unit(l) * l.qty) + "</div>" +
+        var mt = modsText(l.id, l.mods);
+        return '<div class="line"><div><div class="nm">' + byId[l.id].name + '</div><div class="tr">' + TIERS[l.tier].name + (mt ? " · " + mt : "") + " · " + money(unit(l)) + ' each</div></div><div class="lp num">' + money(unit(l) * l.qty) + "</div>" +
           '<span class="stepper"><button type="button" data-q="' + l.key + '" data-d="-1" aria-label="Remove one">−</button><span class="num">' + l.qty + '</span><button type="button" data-q="' + l.key + '" data-d="1" aria-label="Add one more">+</button></span></div>';
       }).join("") + "</div>" +
       '<div><p class="label">How</p><div class="mode" role="group" aria-label="Pickup or delivery"><button type="button" data-mode="pickup" aria-pressed="' + !delivery + '">Pickup</button><button type="button" data-mode="delivery" aria-pressed="' + delivery + '">Delivery</button></div></div>' +
@@ -397,7 +407,7 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
     state.sending = true; renderPanel();
     fetch(CHECKOUT_API, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: state.cart.map(function (l) { return { id: l.id, tier: l.tier, qty: l.qty, extras: l.extras }; }), mode: state.mode, name: f.name, phone: f.phone, address: f.address, notes: f.notes })
+      body: JSON.stringify({ items: state.cart.map(function (l) { return { id: l.id, tier: l.tier, qty: l.qty, mods: l.mods }; }), mode: state.mode, name: f.name, phone: f.phone, address: f.address, notes: f.notes })
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
         if (!r.ok || !r.j.url) { var er = new Error(r.j.error || "We couldn't start the payment. Please try again."); er.shown = true; throw er; }
@@ -421,10 +431,9 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
   document.addEventListener("click", function (ev) {
     var t = ev.target.closest("button"); if (!t) return; var d = t.dataset;
     if (d.tier) { state.tier[d.pizza] = d.tier; renderPizzas(); var b = $('.tier[data-pizza="' + d.pizza + '"][data-tier="' + d.tier + '"]'); if (b) b.focus(); }
-    else if (d.extra) {
-      var list = state.extras[d.pizza], at = list.indexOf(d.extra);
-      if (at > -1) list.splice(at, 1); else list.push(d.extra);
-      renderPizzas(); var chip = $('.chip[data-pizza="' + d.pizza + '"][data-extra="' + d.extra + '"]'); if (chip) chip.focus();
+    else if (d.level) {
+      if (d.level === "regular") delete state.mods[d.pizza][d.ing]; else state.mods[d.pizza][d.ing] = d.level;
+      renderPizzas(); var s = $('[data-pizza="' + d.pizza + '"][data-ing="' + d.ing + '"][data-level="' + d.level + '"]'); if (s) s.focus();
     }
     else if (d.open) { state.open[d.open] = !state.open[d.open]; renderPizzas(); var tg = $('.extras-toggle[data-open="' + d.open + '"]'); if (tg) tg.focus(); }
     else if (d.add) add(d.add);
@@ -444,7 +453,12 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
   // Coming back from Square's checkout with the Back button.
   window.addEventListener("pageshow", function () { if (state.sending) { state.sending = false; renderPanel(); } });
 
-  var c = store("krust-cart"); if (Array.isArray(c)) state.cart = c.filter(function (l) { return byId[l.id] && TIERS[l.tier]; }).map(function (l) { l.extras = (Array.isArray(l.extras) ? l.extras : []).filter(function (x) { return exById[x]; }); return l; });
+  // Saved carts from earlier versions of the site have no toppings info; treat them as regular.
+  var c = store("krust-cart");
+  if (Array.isArray(c)) state.cart = c.filter(function (l) { return l && byId[l.id] && TIERS[l.tier]; }).map(function (l) {
+    var mods = cleanMods(l.id, l.mods);
+    return { key: l.id + "|" + l.tier + "|" + modsKey(l.id, mods), id: l.id, tier: l.tier, mods: mods, qty: Math.max(1, Math.min(20, l.qty | 0)) };
+  });
   var dt = store("krust-details"); if (dt) Object.keys(dt).forEach(function (k) { if (k in state.form) state.form[k] = dt[k] || ""; });
   if (store("krust-mode") === "delivery") state.mode = "delivery";
   // Square sends the customer back here with ?paid=1 after a successful payment.
