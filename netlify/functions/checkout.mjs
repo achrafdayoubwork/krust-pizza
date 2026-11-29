@@ -2,8 +2,8 @@
 // The Square access token lives in Netlify's environment variables, never in this repo.
 const SQUARE = "https://connect.squareup.com/v2";
 const VERSION = "2025-01-23";
-const SITE = "https://achrafdayoubwork.github.io/krust-pizza/";
-const ALLOWED_ORIGINS = ["https://achrafdayoubwork.github.io"];
+const SITE = "https://krust-pizza.netlify.app/";
+const ALLOWED_ORIGINS = ["https://krust-pizza.netlify.app"];
 
 // Prices are set here so a customer can't change them in the browser.
 const PIZZAS = { cheese: "Cheese", pepperoni: "Pepperoni", hawaiian: "Hawaiian" };

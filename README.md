@@ -2,7 +2,7 @@
 
 Single-page ordering site for Krust Pizza: cheese, pepperoni and Hawaiian pizzas, each as Basic ($10) or Premium ($14), with a multi-pizza cart, pickup or delivery, and one card payment through Square.
 
-Open `index.html` in a browser. There is no build step.
+The site is in `site/` and is served at https://krust-pizza.netlify.app/. The root `index.html` only forwards the old GitHub Pages address there.
 
 **Ordering:** the cart is sent to a small Netlify function (`netlify/functions/checkout.mjs`), which creates one Square checkout page for the whole order. The Square access token is stored in Netlify environment variables (`SQUARE_ACCESS_TOKEN`), never in this repo. Prices are enforced in the function.
 

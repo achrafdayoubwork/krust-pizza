@@ -7,15 +7,18 @@ import { getStore } from "@netlify/blobs";
 
 const SQUARE = "https://connect.squareup.com/v2";
 const VERSION = "2025-01-23";
-const WEBHOOK_URL = "https://krust-pizza-orders.netlify.app/api/square-webhook";
+// Square signs each call using the subscription URL; accept the current address and the old one.
+const WEBHOOK_URLS = ["https://krust-pizza.netlify.app/api/square-webhook", "https://krust-pizza-orders.netlify.app/api/square-webhook"];
 
 const ok = (msg) => new Response(msg || "ok", { status: 200 });
 
 function signatureValid(body, signature, key) {
   if (!signature || !key) return false;
-  const expected = createHmac("sha256", key).update(WEBHOOK_URL + body).digest("base64");
-  const a = Buffer.from(expected), b = Buffer.from(signature);
-  return a.length === b.length && timingSafeEqual(a, b);
+  const b = Buffer.from(signature);
+  return WEBHOOK_URLS.some((url) => {
+    const a = Buffer.from(createHmac("sha256", key).update(url + body).digest("base64"));
+    return a.length === b.length && timingSafeEqual(a, b);
+  });
 }
 
 const dollars = (m) => (m && typeof m.amount === "number" ? "$" + (m.amount / 100).toFixed(2) : "");
