@@ -67,6 +67,12 @@ header.top .wrap { height: var(--header-h); display: flex; align-items: center; 
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 36px; align-items: center; padding-block: 36px 56px; }
 .hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 6.4vw, 5rem); line-height: .95; margin: 0 0 18px; text-wrap: balance; text-transform: uppercase; }
 .hero h1 em { font-style: normal; color: #fff; }
+.opening { display: inline-flex; align-items: center; gap: 8px; background: var(--wall-ink); color: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: .92rem; margin: 0 0 16px; }
+.opening b { color: var(--cheese); }
+.add:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; filter: none; }
+.soon { text-align: center; padding: 18px 8px; display: grid; gap: 6px; }
+.soon strong { font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; text-transform: uppercase; line-height: 1.1; }
+.soon span { color: var(--muted); }
 .hero p { font-size: 1.15rem; margin: 0 0 24px; max-width: 30em; font-weight: 500; }
 .price-tags { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
 .tag-card { background: #fff; color: #1d1612; border-radius: 10px; padding: 10px 16px; box-shadow: 0 6px 0 rgb(0 0 0 / .18); }
@@ -207,6 +213,7 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
   <section class="hero">
     <div class="wrap">
       <div>
+        <p class="opening" id="openingBanner">Opening <b>Monday, January 4, 2027</b></p>
         <h1>Hot, cheesy &amp; <em>made to order.</em></h1>
         <p>Three classics, two ways to have them. Build your order, then pay online in one go.</p>
         <div class="price-tags">
@@ -273,6 +280,10 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
   "use strict";
   // Small server function that turns the cart into one Square checkout page.
   var CHECKOUT_API = "https://krust-pizza-orders.netlify.app/api/checkout";
+  // Online ordering opens at midnight Pacific time on opening day. The server enforces this too.
+  var OPENS_AT = Date.parse("2027-01-04T00:00:00-08:00");
+  var OPEN_TEXT = "Monday, January 4, 2027";
+  function isOpen() { return Date.now() >= OPENS_AT; }
   var TIERS = { basic: { name: "Basic", price: 10, note: "The classic pie." }, premium: { name: "Premium", price: 14, note: "Extra cheese, double toppings, garlic-butter crust." } };
   // Each pizza's own ingredients. "extra" is the add-on price; leaving one off is free.
   // Prices are also enforced on the server.
@@ -330,11 +341,15 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
               return '<button type="button" data-pizza="' + p.id + '" data-ing="' + k + '" data-level="' + o[0] + '" aria-pressed="' + (lvl === o[0]) + '">' + o[1] + "</button>";
             }).join("") + "</div></div>";
         }).join("") + "</div>" : "") +
-        '<button type="button" class="add" data-add="' + p.id + '"><span>Add ' + TIERS[t].name + (q ? ' <span class="in num">' + q + " in order</span>" : "") + '</span><span class="num">' + money(TIERS[t].price + modsPrice(mods)) + "</span></button></div></article>";
+        (isOpen()
+          ? '<button type="button" class="add" data-add="' + p.id + '"><span>Add ' + TIERS[t].name + (q ? ' <span class="in num">' + q + " in order</span>" : "") + '</span><span class="num">' + money(TIERS[t].price + modsPrice(mods)) + "</span></button>"
+          : '<button type="button" class="add" disabled><span>Ordering opens Jan 4</span><span class="num">' + money(TIERS[t].price + modsPrice(mods)) + "</span></button>") +
+        "</div></article>";
     }).join("");
   }
 
   function add(id) {
+    if (!isOpen()) return;
     var t = state.tier[id], mods = cleanMods(id, state.mods[id]);
     var key = id + "|" + t + "|" + modsKey(id, mods);
     var l = state.cart.find(function (x) { return x.key === key; });
@@ -377,6 +392,7 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
         '<button type="button" class="btn btn-line" id="newOrder" style="border-color:var(--ink);color:var(--ink)">Start a new order</button></div>';
       return;
     }
+    if (!isOpen()) { body.innerHTML = '<div class="soon"><strong>Opening soon</strong><span>Online ordering starts ' + OPEN_TEXT + '. Browse the menu now and come back to order.</span></div>'; return; }
     if (!state.cart.length) { body.innerHTML = '<div class="empty"><strong>No pizzas yet</strong>Choose Basic or Premium on any pizza, then tap Add.</div>'; return; }
     var delivery = state.mode === "delivery";
     body.innerHTML =
@@ -396,7 +412,7 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
   }
 
   function place() {
-    if (state.sending) return;
+    if (state.sending || !isOpen()) return;
     var f = state.form, e = {};
     if (!f.name.trim()) e.name = "Enter the name for the order.";
     if (f.phone.replace(/\D/g, "").length < 7) e.phone = "Enter a phone number so we can reach you.";
@@ -466,6 +482,8 @@ footer ul { margin: 8px 0 0; padding-left: 18px; }
     state.paid = true; state.cart = []; store("krust-cart", []);
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
   }
+  if (isOpen()) { var ob = $("#openingBanner"); if (ob) ob.hidden = true; }
+  else { state.cart = []; $("#cartBtn").firstChild.textContent = "Opens Jan 4 "; $("#cartCount").hidden = true; }
   changed();
   if (state.paid) openPanel();
 })();

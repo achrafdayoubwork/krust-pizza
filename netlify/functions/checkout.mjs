@@ -20,6 +20,9 @@ const ING = {
 const PIZZA_INGS = { cheese: ["sauce", "mozzarella"], pepperoni: ["sauce", "mozzarella", "pepperoni"], hawaiian: ["sauce", "mozzarella", "ham", "pineapple"] };
 const has = (obj, key) => typeof key === "string" && Object.hasOwn(obj, key);
 
+// No orders before opening day (midnight Pacific time).
+const OPENS_AT = Date.parse("2027-01-04T00:00:00-08:00");
+
 let location; // cached between calls
 
 function cors(req) {
@@ -50,6 +53,8 @@ export default async (req) => {
   const reply = (status, obj) => new Response(JSON.stringify(obj), { status, headers });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method !== "POST") return reply(405, { error: "Use POST." });
+
+  if (Date.now() < OPENS_AT) return reply(403, { error: "Online ordering opens Monday, January 4, 2027." });
 
   const token = process.env.SQUARE_ACCESS_TOKEN;
   if (!token) return reply(500, { error: "Online payment isn't set up yet." });
